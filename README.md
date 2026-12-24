@@ -4,7 +4,7 @@ A dynamic CNAPP dashboard built from a single JSON definition. Every category
 and widget comes from that JSON, and you can add widgets, remove them, and
 search across them — all backed by a Redux Toolkit store.
 
-**Live demo:** _(GitHub Pages link — added once Pages finishes its first build)_
+**Live demo:** https://mstomar698.github.io/accuknox-frontend-trainee/
 
 ## What it does
 
