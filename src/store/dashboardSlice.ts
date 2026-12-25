@@ -1,7 +1,7 @@
-import { createSlice, nanoid } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { dashboardData } from '../data/dashboardData';
-import type { Category, Widget } from '../data/dashboardData';
+import type { Category } from '../data/dashboardData';
 
 interface DashboardState {
   categories: Category[];
@@ -22,32 +22,6 @@ const dashboardSlice = createSlice({
   name: 'dashboard',
   initialState,
   reducers: {
-    // Add a brand-new widget (name + text) to a category and show it.
-    addWidget: {
-      reducer(
-        state,
-        action: PayloadAction<{ categoryId: string; widget: Widget }>
-      ) {
-        const category = findCategory(state, action.payload.categoryId);
-        if (!category) return;
-        category.widgets.push(action.payload.widget);
-        category.activeIds.push(action.payload.widget.id);
-      },
-      prepare(categoryId: string, name: string, text: string) {
-        return {
-          payload: {
-            categoryId,
-            widget: {
-              id: nanoid(),
-              name: name.trim(),
-              text: text.trim(),
-              type: 'text' as const,
-            },
-          },
-        };
-      },
-    },
-
     // Remove a widget from a category (the cross icon on a card).
     removeWidget(
       state,
@@ -60,17 +34,9 @@ const dashboardSlice = createSlice({
       );
     },
 
-    // Checkbox in the side panel: show or hide a known widget.
-    toggleWidget(
-      state,
-      action: PayloadAction<{ categoryId: string; widgetId: string }>
-    ) {
-      const category = findCategory(state, action.payload.categoryId);
-      if (!category) return;
-      const { widgetId } = action.payload;
-      category.activeIds = category.activeIds.includes(widgetId)
-        ? category.activeIds.filter((id) => id !== widgetId)
-        : [...category.activeIds, widgetId];
+    // Save everything edited in the side panel, once the user confirms.
+    saveCategories(state, action: PayloadAction<Category[]>) {
+      state.categories = action.payload;
     },
 
     setSearch(state, action: PayloadAction<string>) {
@@ -79,6 +45,6 @@ const dashboardSlice = createSlice({
   },
 });
 
-export const { addWidget, removeWidget, toggleWidget, setSearch } =
+export const { removeWidget, saveCategories, setSearch } =
   dashboardSlice.actions;
 export default dashboardSlice.reducer;

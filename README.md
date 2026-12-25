@@ -15,13 +15,21 @@ search across them — all backed by a Redux Toolkit store.
 - **Add a widget.** Click any **+ Add Widget** tile (or the **Add Widget +**
   button in the header) to open the side panel. Pick a category tab
   (CSPM / CWPP / Image / Ticket), tick existing widgets to show them, or type a
-  **widget name + text** to add a brand-new one to that category.
+  **widget name + text** to add a brand-new one to that category. **Confirm**
+  saves your changes; **Cancel** (or closing the panel) discards them.
 - **Remove a widget.** The **×** on any widget card removes it, or untick it in
   the side panel's category list.
 - **Search.** The top **"Search anything…"** bar filters the widgets shown
   across every category by name or text. The side panel has its own search too.
-- **State management.** All add/remove/toggle/search actions go through a Redux
+- **State management.** Panel changes, removals and search all go through a Redux
   Toolkit slice ([`src/store/dashboardSlice.ts`](src/store/dashboardSlice.ts)).
+
+## Known limits
+
+- Refresh, the ⋮ menu and "Last 2 days" are there to match the design in the
+  brief. They don't do anything yet.
+- Changes live in memory, so reloading the page brings back the default
+  dashboard.
 
 ## Tech
 
@@ -51,7 +59,7 @@ src/
   data/dashboardData.ts     # the JSON the dashboard is built from
   store/
     store.ts                # Redux store
-    dashboardSlice.ts       # add / remove / toggle / search reducers
+    dashboardSlice.ts       # save panel changes / remove / search reducers
     hooks.ts                # typed useAppSelector / useAppDispatch
   components/
     Dashboard.tsx           # page shell, owns the panel open-state

@@ -8,13 +8,8 @@ export default function Dashboard() {
   const categories = useAppSelector((s) => s.dashboard.categories);
   const search = useAppSelector((s) => s.dashboard.search);
 
-  const [panelOpen, setPanelOpen] = useState(false);
+  // The category the side panel was opened from, or null while it is closed.
   const [panelCategory, setPanelCategory] = useState<string | null>(null);
-
-  const openPanel = (categoryId: string | null) => {
-    setPanelCategory(categoryId ?? categories[0].id);
-    setPanelOpen(true);
-  };
 
   return (
     <div className="app">
@@ -24,7 +19,10 @@ export default function Dashboard() {
         <div className="dashboard-head">
           <h2>CNAPP Dashboard</h2>
           <div className="dashboard-actions">
-            <button className="btn-outline" onClick={() => openPanel(null)}>
+            <button
+              className="btn-outline"
+              onClick={() => setPanelCategory(categories[0].id)}
+            >
               Add Widget +
             </button>
             <button className="icon-btn" title="Refresh">
@@ -42,16 +40,17 @@ export default function Dashboard() {
             key={c.id}
             category={c}
             search={search}
-            onAddWidget={openPanel}
+            onAddWidget={setPanelCategory}
           />
         ))}
       </main>
 
-      <AddWidgetPanel
-        open={panelOpen}
-        initialCategoryId={panelCategory}
-        onClose={() => setPanelOpen(false)}
-      />
+      {panelCategory && (
+        <AddWidgetPanel
+          initialCategoryId={panelCategory}
+          onClose={() => setPanelCategory(null)}
+        />
+      )}
     </div>
   );
 }

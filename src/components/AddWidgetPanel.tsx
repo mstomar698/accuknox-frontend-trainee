@@ -1,47 +1,66 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { nanoid } from '@reduxjs/toolkit';
+import type { Category } from '../data/dashboardData';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { addWidget, toggleWidget } from '../store/dashboardSlice';
+import { saveCategories } from '../store/dashboardSlice';
 
 interface Props {
-  open: boolean;
-  initialCategoryId: string | null;
+  initialCategoryId: string;
   onClose: () => void;
 }
 
 // Slide-over panel used to personalise the dashboard: tick/untick existing
 // widgets per category, search across them, or add a brand-new widget.
-export default function AddWidgetPanel({
-  open,
-  initialCategoryId,
-  onClose,
-}: Props) {
+//
+// Edits are made to a draft copy. Confirm saves the draft to the store;
+// Cancel, the cross and the backdrop throw it away.
+export default function AddWidgetPanel({ initialCategoryId, onClose }: Props) {
   const dispatch = useAppDispatch();
-  const categories = useAppSelector((s) => s.dashboard.categories);
+  const saved = useAppSelector((s) => s.dashboard.categories);
 
-  const [activeTab, setActiveTab] = useState<string>(
-    initialCategoryId ?? categories[0]?.id
-  );
+  const [draft, setDraft] = useState<Category[]>(saved);
+  const [activeTab, setActiveTab] = useState(initialCategoryId);
   const [query, setQuery] = useState('');
   const [newName, setNewName] = useState('');
   const [newText, setNewText] = useState('');
 
-  // Re-sync the selected tab whenever the panel is (re)opened.
-  useEffect(() => {
-    if (open && initialCategoryId) setActiveTab(initialCategoryId);
-  }, [open, initialCategoryId]);
-
-  if (!open) return null;
-
-  const category = categories.find((c) => c.id === activeTab) ?? categories[0];
+  const category = draft.find((c) => c.id === activeTab) ?? draft[0];
   const filtered = category.widgets.filter((w) =>
     w.name.toLowerCase().includes(query.toLowerCase())
   );
 
+  const replaceInDraft = (updated: Category) =>
+    draft.map((c) => (c.id === updated.id ? updated : c));
+
+  const toggle = (widgetId: string) => {
+    const activeIds = category.activeIds.includes(widgetId)
+      ? category.activeIds.filter((id) => id !== widgetId)
+      : [...category.activeIds, widgetId];
+    setDraft(replaceInDraft({ ...category, activeIds }));
+  };
+
+  // The draft plus whatever is typed in the new-widget form, if it has a name.
+  const draftWithNewWidget = () => {
+    const name = newName.trim();
+    if (!name) return draft;
+    const id = nanoid();
+    const text = newText.trim() || 'Random widget text.';
+    return replaceInDraft({
+      ...category,
+      widgets: [...category.widgets, { id, name, text, type: 'text' }],
+      activeIds: [...category.activeIds, id],
+    });
+  };
+
   const handleAdd = () => {
-    if (!newName.trim()) return;
-    dispatch(addWidget(category.id, newName, newText || 'Random widget text.'));
+    setDraft(draftWithNewWidget());
     setNewName('');
     setNewText('');
+  };
+
+  const handleConfirm = () => {
+    dispatch(saveCategories(draftWithNewWidget()));
+    onClose();
   };
 
   return (
@@ -60,7 +79,7 @@ export default function AddWidgetPanel({
         </p>
 
         <div className="panel-tabs">
-          {categories.map((c) => (
+          {draft.map((c) => (
             <button
               key={c.id}
               className={`panel-tab ${c.id === category.id ? 'active' : ''}`}
@@ -87,11 +106,7 @@ export default function AddWidgetPanel({
               <input
                 type="checkbox"
                 checked={category.activeIds.includes(w.id)}
-                onChange={() =>
-                  dispatch(
-                    toggleWidget({ categoryId: category.id, widgetId: w.id })
-                  )
-                }
+                onChange={() => toggle(w.id)}
               />
               <span>{w.name}</span>
             </label>
@@ -122,7 +137,7 @@ export default function AddWidgetPanel({
           <button className="btn-ghost" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn-primary" onClick={onClose}>
+          <button className="btn-primary" onClick={handleConfirm}>
             Confirm
           </button>
         </footer>
