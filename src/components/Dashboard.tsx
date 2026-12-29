@@ -11,6 +11,19 @@ export default function Dashboard() {
   // The category the side panel was opened from, or null while it is closed.
   const [panelCategory, setPanelCategory] = useState<string | null>(null);
 
+  const q = search.trim().toLowerCase();
+  const matchCount = q
+    ? categories.reduce((count, category) => {
+        const matches = category.widgets.filter(
+          (w) =>
+            category.activeIds.includes(w.id) &&
+            (w.name.toLowerCase().includes(q) ||
+              w.text.toLowerCase().includes(q))
+        );
+        return count + matches.length;
+      }, 0)
+    : 0;
+
   return (
     <div className="app">
       <Topbar />
@@ -34,6 +47,12 @@ export default function Dashboard() {
             <span className="pill">◷ Last 2 days ▾</span>
           </div>
         </div>
+
+        {q && matchCount === 0 && (
+          <p className="search-empty" role="status">
+            No widgets match “{search.trim()}”.
+          </p>
+        )}
 
         {categories.map((c) => (
           <Category
