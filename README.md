@@ -20,7 +20,8 @@ search across them — all backed by a Redux Toolkit store.
 - **Remove a widget.** The **×** on any widget card removes it, or untick it in
   the side panel's category list.
 - **Search.** The top **"Search anything…"** bar filters the widgets shown
-  across every category by name or text. The side panel has its own search too.
+  across every category by name or text. The side panel search finds widgets
+  in every category as well.
 - **State management.** Panel changes, removals and search all go through a Redux
   Toolkit slice ([`src/store/dashboardSlice.ts`](src/store/dashboardSlice.ts)).
 
@@ -38,9 +39,11 @@ React + TypeScript + Vite, Redux Toolkit + React-Redux. Charts are plain SVG
 
 ## Run it locally
 
-Requires Node 18+.
+Requires Node 20.19+ or 22.12+.
 
 ```bash
+git clone https://github.com/mstomar698/accuknox-frontend-trainee.git
+cd accuknox-frontend-trainee
 npm install     # install dependencies
 npm run dev     # start the dev server (http://localhost:5173)
 ```
